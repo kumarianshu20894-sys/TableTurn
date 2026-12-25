@@ -31,5 +31,7 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true
-  }
+  },
+  // Only compile the API source. prisma.config.ts is for the Prisma CLI, not for dist/.
+  "include": ["src/**/*"]
 }
