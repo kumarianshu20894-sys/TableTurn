@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  SITE_MANAGER
+  COUNTER
+  CASHIER
+  COMPANY_VIEWER
+  ACCOUNTS
+}
+
+model Company {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  outlets   Outlet[]
+  employees Employee[]
+  staff     StaffUser[]
+  createdAt DateTime    @default(now())
+}
+
+model Outlet {
+  id        String      @id @default(cuid())
+  companyId String
+  company   Company     @relation(fields: [companyId], references: [id])
+  name      String
+  stations  Station[]
+  staff     StaffUser[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+}
+
+model Station {
+  id        String @id @default(cuid())
+  companyId String
+  outletId  String
+  outlet    Outlet @relation(fields: [outletId], references: [id])
+  name      String
+  kind      String
+
+  @@unique([outletId, kind])
+  @@index([companyId])
+}
+
+model StaffUser {
+  id           String  @id @default(cuid())
+  companyId    String
+  company      Company @relation(fields: [companyId], references: [id])
+  outletId     String?
+  outlet       Outlet? @relation(fields: [outletId], references: [id])
+  role         Role
+  email        String  @unique
+  passwordHash String
+
+  @@index([companyId])
+}
+
+model Employee {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id])
+  status    String
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
+}
