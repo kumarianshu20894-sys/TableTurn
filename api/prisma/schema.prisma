@@ -31,6 +31,7 @@ model Outlet {
   name      String
   stations  Station[]
   staff     StaffUser[]
+  menuItems  MenuItem[]
 
   @@unique([companyId, name])
   @@index([companyId])
@@ -68,5 +69,29 @@ model Employee {
   status    String
   createdAt DateTime @default(now())
 
+  @@index([companyId])
+}
+
+enum Slot {
+  BREAKFAST
+  LUNCH
+  ALL_DAY
+}
+
+model MenuItem {
+  id          String  @id @default(cuid())
+  companyId   String
+  outletId    String
+  outlet      Outlet  @relation(fields: [outletId], references: [id])
+  code        String
+  station     String
+  name        String
+  priceRupees Decimal @db.Decimal(10, 2)
+  veg         Boolean
+  slot        Slot
+  isActive    Boolean @default(true)
+  sourceRow   Int
+
+  @@unique([outletId, code])
   @@index([companyId])
 }
