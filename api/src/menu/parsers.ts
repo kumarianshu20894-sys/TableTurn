@@ -1,0 +1,60 @@
+export type ParseResult<T> = { ok: true; value: T } | { ok: false; reason: string };
+
+export type Slot = "BREAKFAST" | "LUNCH" | "ALL_DAY";
+
+const ok = <T>(value: T): ParseResult<T> => ({ ok: true, value });
+const fail = <T>(reason: string): ParseResult<T> => ({ ok: false, reason });
+
+export function parsePrice(raw: string | null | undefined): ParseResult<number> {
+  const s = (raw ?? "").trim();
+  if (!s) return fail("price blank");
+
+  const cleaned = s
+    .replace(/incl\.?\s*gst/i, "")
+    .replace(/\/-/g, "")
+    .replace(/^rs\.?/i, "")
+    .replace(/,/g, "")
+    .trim();
+
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n <= 0) return fail(`price not a number: "${raw}"`);
+  return ok(n);
+}
+
+export function parseVeg(raw: string | null | undefined): ParseResult<boolean> {
+  const s = (raw ?? "").trim().toLowerCase();
+  if (s === "veg" || s === "v") return ok(true);
+  if (s === "non-veg" || s === "non veg" || s === "nonveg" || s === "nv") return ok(false);
+  return fail(`veg mark unknown: "${raw ?? ""}"`);
+}
+
+export function parseSlot(raw: string | null | undefined): ParseResult<Slot> {
+  const s = (raw ?? "").trim().toLowerCase();
+  if (!s) return fail("slot blank");
+  if (s === "lunch") return ok("LUNCH");
+  if (s === "all day") return ok("ALL_DAY");
+  if (s === "breakfast") return ok("BREAKFAST");
+  if (s === "b/l") return fail("B/L needs client decision");
+  return fail(`slot unknown: "${raw}"`);
+}
+
+const STATION_ALIASES: Record<string, string> = {
+  "north indian": "North Indian",
+  ni: "North Indian",
+  "south indian": "South Indian",
+  si: "South Indian",
+  chinese: "Chinese",
+  biryani: "Biryani",
+  br: "Biryani",
+  "healthy bowls": "Healthy Bowls",
+  juice: "Juice",
+  chaat: "Chaat",
+  coffee: "Coffee",
+};
+
+export function parseStation(raw: string | null | undefined): ParseResult<string> {
+  const s = (raw ?? "").trim().toLowerCase();
+  const found = STATION_ALIASES[s];
+  if (!found) return fail(`counter unknown: "${raw ?? ""}"`);
+  return ok(found);
+}
