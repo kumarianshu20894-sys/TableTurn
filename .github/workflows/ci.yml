@@ -11,10 +11,15 @@ jobs:
     defaults:
       run:
         working-directory: api
+    env:
+      # Only needed so prisma generate can read its config; nothing connects to it.
+      DATABASE_URL: postgresql://user:pass@localhost:5432/db
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
+      - run: npx prisma generate
       - run: npm run build
+      - run: npm test
