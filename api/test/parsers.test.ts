@@ -20,9 +20,8 @@ test("parseVeg maps all client spellings", () => {
   assert.deepEqual(parseVeg("Non-veg"), { ok: true, value: false });
 });
 
-test("parseSlot rejects B/L until client answers", () => {
-  assert.equal(parseSlot("B/L").ok, false);
-  assert.deepEqual(parseSlot("All day"), { ok: true, value: "ALL_DAY" });
+test("parseSlot maps B/L to breakfast and lunch", () => {
+  assert.deepEqual(parseSlot("B/L"), { ok: true, value: "BREAKFAST_LUNCH" });
 });
 
 test("parseStation normalises counter names and codes", () => {

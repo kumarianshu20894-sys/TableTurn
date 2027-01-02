@@ -159,3 +159,4 @@ vite.config.ts.timestamp-*
 .env
 node_modules
 dist
+uploads-tmp
