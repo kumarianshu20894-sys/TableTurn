@@ -32,6 +32,7 @@ model Outlet {
   stations  Station[]
   staff     StaffUser[]
   menuItems  MenuItem[]
+  orders     Order[]
 
   @@unique([companyId, name])
   @@index([companyId])
@@ -94,4 +95,58 @@ model MenuItem {
 
   @@unique([outletId, code])
   @@index([companyId])
+}
+
+enum OrderSource {
+  COUNTER
+  CAPTAIN
+  TABLE_QR
+  ORDER_DESK
+}
+
+enum OrderStatus {
+  PLACED
+  PREPARING
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  companyId   String
+  outletId    String
+  outlet      Outlet      @relation(fields: [outletId], references: [id])
+  source      OrderSource
+  tableNo     String?
+  status      OrderStatus @default(PLACED)
+  totalRupees Decimal     @db.Decimal(10, 2)
+  lines       OrderLine[]
+  tickets     Ticket[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([companyId])
+}
+
+model Ticket {
+  id      String      @id @default(cuid())
+  orderId String
+  order   Order       @relation(fields: [orderId], references: [id])
+  station String
+  lines   OrderLine[]
+
+  @@unique([orderId, station])
+}
+
+model OrderLine {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id])
+  ticketId    String
+  ticket      Ticket  @relation(fields: [ticketId], references: [id])
+  menuItemId  String
+  name        String
+  quantity    Int
+  priceRupees Decimal @db.Decimal(10, 2)
 }
