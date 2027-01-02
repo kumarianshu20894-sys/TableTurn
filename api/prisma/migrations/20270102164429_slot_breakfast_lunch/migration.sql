@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "Slot" ADD VALUE 'BREAKFAST_LUNCH';

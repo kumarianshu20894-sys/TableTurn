@@ -1,6 +1,6 @@
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; reason: string };
 
-export type Slot = "BREAKFAST" | "LUNCH" | "ALL_DAY";
+export type Slot = "BREAKFAST" | "LUNCH" | "BREAKFAST_LUNCH" | "ALL_DAY";
 
 const ok = <T>(value: T): ParseResult<T> => ({ ok: true, value });
 const fail = <T>(reason: string): ParseResult<T> => ({ ok: false, reason });
@@ -34,7 +34,7 @@ export function parseSlot(raw: string | null | undefined): ParseResult<Slot> {
   if (s === "lunch") return ok("LUNCH");
   if (s === "all day") return ok("ALL_DAY");
   if (s === "breakfast") return ok("BREAKFAST");
-  if (s === "b/l") return fail("B/L needs client decision");
+  if (s === "b/l") return ok("BREAKFAST_LUNCH");
   return fail(`slot unknown: "${raw}"`);
 }
 
@@ -59,5 +59,24 @@ export function parseStation(raw: string | null | undefined): ParseResult<string
   const s = (raw ?? "").trim().toLowerCase();
   const found = STATION_ALIASES[s];
   if (!found) return fail(`counter unknown: "${raw ?? ""}"`);
+  return ok(found);
+}
+
+export function parseActive(raw: string | null | undefined): ParseResult<boolean> {
+  const s = (raw ?? "").trim().toLowerCase();
+  if (s === "y" || s === "yes") return ok(true);
+  if (s === "n" || s === "no") return ok(false);
+  return fail(`active flag unknown: "${raw ?? ""}"`);
+}
+
+const SITE_TO_OUTLET: Record<string, string> = {
+  gachi: "Gachibowli",
+  nanak: "Nanakramguda",
+  cyb: "Cyber Towers",
+};
+
+export function parseSite(raw: string | null | undefined): ParseResult<string> {
+  const found = SITE_TO_OUTLET[(raw ?? "").trim().toLowerCase()];
+  if (!found) return fail(`site unknown: "${raw ?? ""}"`);
   return ok(found);
 }

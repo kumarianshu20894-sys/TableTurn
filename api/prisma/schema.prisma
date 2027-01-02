@@ -76,6 +76,7 @@ model Employee {
 enum Slot {
   BREAKFAST
   LUNCH
+  BREAKFAST_LUNCH
   ALL_DAY
 }
 
@@ -87,7 +88,7 @@ model MenuItem {
   code        String
   station     String
   name        String
-  priceRupees Decimal @db.Decimal(10, 2)
+  priceRupees Decimal? @db.Decimal(10, 2)
   veg         Boolean
   slot        Slot
   isActive    Boolean @default(true)
