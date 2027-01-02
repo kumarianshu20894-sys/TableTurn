@@ -50,6 +50,9 @@ const STATION_ALIASES: Record<string, string> = {
   juice: "Juice",
   chaat: "Chaat",
   coffee: "Coffee",
+  hb: "Healthy Bowls",
+  ju: "Juice",
+  cf: "Coffee",
 };
 
 export function parseStation(raw: string | null | undefined): ParseResult<string> {
